@@ -20,7 +20,7 @@ from tensorflow.keras import layers
 import matplotlib.pyplot as plt
 
 # Configuration
-DATA_PATH = Path('../../egrid_all_plants_1996-2023.parquet')
+DATA_PATH = Path('../egrid_all_plants_1996-2023.parquet')
 TRAIN_END_YEAR = 2020
 TEST_START_YEAR = 2021
 FORECAST_HORIZON = 3  # Years to forecast beyond data
@@ -75,10 +75,34 @@ def train_lstm(train_data, test_data, lookback=5):
     train_scaled = scaler.fit_transform(train_data[['co2_tons']])
     test_scaled = scaler.transform(test_data[['co2_tons']])
     
-    # Create sequences
-    X_train, y_train = create_sequences(train_scaled.flatten(), lookback)
-    X_test, y_test = create_sequences(test_scaled.flatten(), lookback)
+    # Create sequences for training
+    train_flat = train_scaled.flatten()
+    X_train, y_train = create_sequences(train_flat, lookback)
     
+    if len(X_train) == 0:
+        raise ValueError(f"Cannot create sequences: training data ({len(train_flat)}) is shorter than lookback ({lookback})")
+    
+    # For test predictions, concatenate last lookback from training with all test values
+    # This creates a continuous sequence where we can generate predictions
+    test_flat = test_scaled.flatten()
+    combined_for_test = np.concatenate([train_flat[-lookback:], test_flat])
+    
+    # Create sequences from combined array - each sequence predicts a test point
+    X_test, y_test = create_sequences(combined_for_test, lookback)
+    
+    # Verify we got sequences
+    if len(X_test) == 0:
+        raise ValueError(f"Cannot create test sequences: combined data ({len(combined_for_test)}) is too short for lookback ({lookback})")
+    
+    # X_test now contains sequences, where each sequence ends at a test point
+    # y_test contains the actual test values
+    # We should have len(test_flat) sequences
+    if len(X_test) != len(test_flat):
+        # This shouldn't happen, but if it does, take the last len(test_flat) sequences
+        X_test = X_test[-len(test_flat):]
+        y_test = y_test[-len(test_flat):]
+    
+    # Reshape for LSTM (samples, timesteps, features)
     X_train = X_train.reshape((X_train.shape[0], X_train.shape[1], 1))
     X_test = X_test.reshape((X_test.shape[0], X_test.shape[1], 1))
     
@@ -121,9 +145,17 @@ def train_xgboost(train_data, test_data):
     """Train XGBoost model"""
     print("\n[2/4] Training XGBoost...")
     
-    # Create features
-    train_feat = create_lag_features(train_data.copy(), 'co2_tons')
-    test_feat = create_lag_features(test_data.copy(), 'co2_tons')
+    # Create features - concatenate train and test to ensure proper lag context
+    # Test data lags should use the last training values (prevents data leakage)
+    combined_data = pd.concat([train_data, test_data], ignore_index=True)
+    
+    # Create lag features on combined data to preserve temporal relationships
+    combined_feat = create_lag_features(combined_data.copy(), 'co2_tons')
+    
+    # Split back using year column to distinguish train from test
+    # (year column is preserved through create_lag_features)
+    train_feat = combined_feat[combined_feat['year'] <= TRAIN_END_YEAR].copy()
+    test_feat = combined_feat[combined_feat['year'] >= TEST_START_YEAR].copy()
     
     feature_cols = [c for c in train_feat.columns if c not in ['year', 'co2_tons', 'generation_mwh', 'carbon_intensity']]
     

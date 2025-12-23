@@ -19,7 +19,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 import matplotlib.pyplot as plt
 
 # Configuration
-DATA_PATH = Path('../../egrid_all_plants_1996-2023.parquet')
+DATA_PATH = Path('../egrid_all_plants_1996-2023.parquet')
 TARGET_YEAR = 2023
 TEST_SIZE = 0.2
 RANDOM_STATE = 42
@@ -383,19 +383,24 @@ def main():
     # Analyze correlations
     corr_matrix = analyze_correlations(data, target_cols)
     
-    # Train/test split
-    X_train, X_test, y_co2_train, y_co2_test = train_test_split(
-        X, y['co2'], test_size=TEST_SIZE, random_state=RANDOM_STATE
-    )
-    _, _, y_nox_train, y_nox_test = train_test_split(
-        X, y['nox'], test_size=TEST_SIZE, random_state=RANDOM_STATE
-    )
-    _, _, y_so2_train, y_so2_test = train_test_split(
-        X, y['so2'], test_size=TEST_SIZE, random_state=RANDOM_STATE
+    # Train/test split - use single split to ensure aligned indices for all targets
+    # This prevents data leakage where same plant appears in both train and test
+    indices = np.arange(len(X))
+    train_idx, test_idx = train_test_split(
+        indices, test_size=TEST_SIZE, random_state=RANDOM_STATE
     )
     
-    y_train = {'co2': y_co2_train, 'nox': y_nox_train, 'so2': y_so2_train}
-    y_test = {'co2': y_co2_test, 'nox': y_nox_test, 'so2': y_so2_test}
+    X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
+    y_train = {
+        'co2': y['co2'].iloc[train_idx],
+        'nox': y['nox'].iloc[train_idx],
+        'so2': y['so2'].iloc[train_idx]
+    }
+    y_test = {
+        'co2': y['co2'].iloc[test_idx],
+        'nox': y['nox'].iloc[test_idx],
+        'so2': y['so2'].iloc[test_idx]
+    }
     
     # Standardize features
     scaler = StandardScaler()

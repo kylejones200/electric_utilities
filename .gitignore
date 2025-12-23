@@ -1,0 +1,113 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+venv312/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Data files (uncomment if parquet files are too large for git)
+# *.parquet
+# *.parquet.backup
+
+# Backup files
+*.backup
+*_backup
+*.bak
+
+# Results and outputs (optional - uncomment if you don't want to track generated results)
+# *.png
+# *.jpg
+# *.csv
+# *_results.png
+# *_flagged.csv
+# *_clusters.csv
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+.env.local
+
+# Temporary files
+*.tmp
+temp/
+tmp/
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Large model files (if you save models)
+*.h5
+*.pkl
+*.joblib
+*.pth
+*.pt
+models/
+
+# Test coverage
+.coverage
+htmlcov/
+.tox/
+.pytest_cache/
+.coverage.*
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Profiling
+.prof
+
+manuscripts/*
+
+egrid_all_plants_1996-2023.parquet.backup

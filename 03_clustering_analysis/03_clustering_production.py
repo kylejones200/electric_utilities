@@ -19,7 +19,7 @@ import hdbscan
 import matplotlib.pyplot as plt
 
 # Configuration
-DATA_PATH = Path('../../egrid_all_plants_1996-2023.parquet')
+DATA_PATH = Path('../egrid_all_plants_1996-2023.parquet')
 TARGET_YEAR = 2023
 N_CLUSTERS = 5
 RANDOM_STATE = 42
@@ -184,7 +184,7 @@ def visualize_results(df, kmeans_labels, gmm_labels, hdbscan_labels, X_scaled, f
     ax1.set_ylabel(f'PC2 ({pca.explained_variance_ratio_[1]*100:.1f}%)', fontweight='bold')
     ax1.set_title('K-Means Clustering', fontsize=12, fontweight='bold')
     plt.colorbar(scatter1, ax=ax1, label='Cluster')
-    ax1.grid(True, alpha=0.3)
+    ax1.grid(False)
     
     ax2 = fig.add_subplot(gs[0, 1])
     scatter2 = ax2.scatter(X_pca[:, 0], X_pca[:, 1], c=gmm_labels, 
@@ -193,7 +193,7 @@ def visualize_results(df, kmeans_labels, gmm_labels, hdbscan_labels, X_scaled, f
     ax2.set_ylabel(f'PC2 ({pca.explained_variance_ratio_[1]*100:.1f}%)', fontweight='bold')
     ax2.set_title('GMM Clustering', fontsize=12, fontweight='bold')
     plt.colorbar(scatter2, ax=ax2, label='Cluster')
-    ax2.grid(True, alpha=0.3)
+    ax2.grid(False)
     
     ax3 = fig.add_subplot(gs[0, 2])
     # For HDBSCAN, use -1 for noise
@@ -203,7 +203,7 @@ def visualize_results(df, kmeans_labels, gmm_labels, hdbscan_labels, X_scaled, f
     ax3.set_ylabel(f'PC2 ({pca.explained_variance_ratio_[1]*100:.1f}%)', fontweight='bold')
     ax3.set_title('HDBSCAN Clustering', fontsize=12, fontweight='bold')
     plt.colorbar(scatter3, ax=ax3, label='Cluster')
-    ax3.grid(True, alpha=0.3)
+    ax3.grid(False)
     
     # Row 2: Feature space views
     ax4 = fig.add_subplot(gs[1, 0])
@@ -212,7 +212,7 @@ def visualize_results(df, kmeans_labels, gmm_labels, hdbscan_labels, X_scaled, f
     ax4.set_xlabel('Log Generation', fontweight='bold')
     ax4.set_ylabel('Carbon Intensity', fontweight='bold')
     ax4.set_title('Generation vs Carbon (K-Means)', fontsize=12, fontweight='bold')
-    ax4.grid(True, alpha=0.3)
+    ax4.grid(False)
     
     ax5 = fig.add_subplot(gs[1, 1])
     ax5.scatter(df['capacity_factor'], df['carbon_intensity'], 
@@ -220,7 +220,7 @@ def visualize_results(df, kmeans_labels, gmm_labels, hdbscan_labels, X_scaled, f
     ax5.set_xlabel('Capacity Factor', fontweight='bold')
     ax5.set_ylabel('Carbon Intensity', fontweight='bold')
     ax5.set_title('Efficiency vs Carbon (K-Means)', fontsize=12, fontweight='bold')
-    ax5.grid(True, alpha=0.3)
+    ax5.grid(False)
     
     # Cluster size comparison
     ax6 = fig.add_subplot(gs[1, 2])

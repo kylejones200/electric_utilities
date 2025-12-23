@@ -17,7 +17,7 @@ from sklearn.covariance import EllipticEnvelope
 import matplotlib.pyplot as plt
 
 # Configuration
-DATA_PATH = Path('../../egrid_all_plants_1996-2023.parquet')
+DATA_PATH = Path('../egrid_all_plants_1996-2023.parquet')
 TARGET_YEAR = 2023
 CONTAMINATION = 0.05  # Expected % of anomalies
 RANDOM_STATE = 42

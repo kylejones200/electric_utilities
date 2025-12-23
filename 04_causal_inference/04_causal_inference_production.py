@@ -18,7 +18,7 @@ import statsmodels.formula.api as smf
 import matplotlib.pyplot as plt
 
 # Configuration
-DATA_PATH = Path('../../egrid_all_plants_1996-2023.parquet')
+DATA_PATH = Path('../egrid_all_plants_1996-2023.parquet')
 TREATMENT_YEAR = 2018
 TREATED_STATES = ['CA', 'NY', 'MA', 'WA', 'OR']  # Hypothetical carbon pricing states
 RANDOM_STATE = 42
@@ -94,14 +94,18 @@ def run_difference_in_differences(data, treated_states, treatment_year):
     df['years_to_treatment'] = df['year'] - treatment_year
     
     # Create year dummies (omit -1 as reference)
+    # Use positive naming to avoid formula parsing issues
+    year_map = {}
     for year in range(-5, 6):
         if year != -1:
-            df[f'treat_year_{year}'] = (
+            col_name = f'treat_year_t{year+5}'  # Map -5 to t0, -4 to t1, etc.
+            year_map[year] = col_name
+            df[col_name] = (
                 df['treated'] * (df['years_to_treatment'] == year)
             ).astype(int)
     
     event_formula = 'carbon_intensity ~ treated + ' + ' + '.join([
-        f'treat_year_{y}' for y in range(-5, 6) if y != -1
+        year_map[y] for y in range(-5, 6) if y != -1
     ])
     
     event_model = smf.ols(event_formula, data=df).fit(cov_type='HC1')
@@ -114,7 +118,7 @@ def run_difference_in_differences(data, treated_states, treatment_year):
         if year == -1:
             coefficients.append(0)
         else:
-            coef_name = f'treat_year_{year}'
+            coef_name = year_map[year]
             coefficients.append(event_model.params.get(coef_name, 0))
     
     # Check pre-trends
