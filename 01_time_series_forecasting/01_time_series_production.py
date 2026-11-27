@@ -195,28 +195,33 @@ def train_xgboost(train_data, test_data):
 def train_sarima(train_data, test_data):
     """Train SARIMA model"""
     print("\n[3/4] Training SARIMA...")
-    
-    train_ts = train_data.set_index('year')['co2_tons']
-    test_ts = test_data.set_index('year')['co2_tons']
-    
+
+    # Use an annual DatetimeIndex so statsmodels can forecast out of sample.
+    train_ts = train_data.sort_values("year").set_index("year")["co2_tons"].astype(float)
+    test_ts = test_data.sort_values("year").set_index("year")["co2_tons"].astype(float)
+    train_ts.index = pd.to_datetime(train_ts.index.astype(int).astype(str), format="%Y")
+    test_ts.index = pd.to_datetime(test_ts.index.astype(int).astype(str), format="%Y")
+    train_ts = train_ts.asfreq("YS")
+    test_ts = test_ts.asfreq("YS")
+
     # Train SARIMA(1,1,1)
     model = SARIMAX(train_ts, order=(1, 1, 1), seasonal_order=(0, 0, 0, 0))
     fitted = model.fit(disp=False, maxiter=200)
-    
+
     # Forecast
     forecast = fitted.forecast(steps=len(test_ts))
-    
+
     mae = mean_absolute_error(test_ts, forecast)
     rmse = np.sqrt(mean_squared_error(test_ts, forecast))
-    
+
     print(f"  MAE: {mae/1e9:.3f}B tons | RMSE: {rmse/1e9:.3f}B tons")
-    
+
     return {
-        'model': fitted,
-        'predictions': forecast.values,
-        'actuals': test_ts.values,
-        'mae': mae,
-        'rmse': rmse
+        "model": fitted,
+        "predictions": np.asarray(forecast),
+        "actuals": test_ts.values,
+        "mae": mae,
+        "rmse": rmse,
     }
 
 def create_ensemble(models, weights=None):
